@@ -1,0 +1,10 @@
+data/*.db
+data/*.db-*
+data/*.sqlite*
+data/backups/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.local.env
+preview.png

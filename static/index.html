@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GardenOps · Retail & Pharmacy</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="login" class="login-screen">
+    <form id="loginForm" class="login-card">
+      <div class="logo large">G<span>+</span></div>
+      <p class="eyebrow">RETAIL & PHARMACY</p>
+      <h1>Welcome to GardenOps</h1>
+      <p class="muted">Sign in to your local operations workspace.</p>
+      <label>Username<input name="username" autocomplete="username" required autofocus value="admin"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary wide" type="submit">Sign in <span>→</span></button>
+      <p id="loginError" class="error" role="alert"></p>
+    </form>
+  </div>
+
+  <div id="shell" class="shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="logo">G<span>+</span></div><div><strong>GardenOps</strong><small>RETAIL & PHARMACY</small></div></div>
+      <div class="workspace-card"><span class="status-dot"></span><div><strong>Main outlet</strong><small>Local workspace · NGN</small></div></div>
+      <nav aria-label="Main navigation">
+        <div class="nav-label">WORKSPACE</div>
+        <button class="nav-item active" data-page="overview"><span>◫</span> Overview</button>
+        <button class="nav-item" data-page="catalog"><span>▦</span> Catalog</button>
+        <button class="nav-item" data-page="inventory"><span>▤</span> Inventory</button>
+        <button class="nav-item" data-page="checkout"><span>▣</span> Checkout</button>
+        <div class="nav-label second">MANAGEMENT</div>
+        <button class="nav-item" data-page="transactions"><span>↗</span> Transactions</button>
+        <button class="nav-item" data-page="review"><span>◇</span> Data review <em id="issueBadge"></em></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="avatar" id="avatar">O</div><div class="user-block"><strong id="userName">Owner</strong><small id="userRole">Admin</small></div><button id="logout" title="Sign out">↪</button></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div class="breadcrumb">Main outlet <span>/</span> <strong id="breadcrumb">Overview</strong></div><div class="topright"><span class="local-pill"><span class="status-dot"></span> Local workspace</span><span id="today"></span></div></header>
+      <div id="toast" role="status" aria-live="polite"></div>
+
+      <section class="page" id="overviewPage">
+        <div class="page-heading"><div><p class="eyebrow">OPERATIONS SNAPSHOT</p><h1>Overview</h1><p class="muted">A clear view of the catalog, stock and posted sales.</p></div><button class="primary" data-goto="checkout">New sale <span>→</span></button></div>
+        <div class="metric-grid">
+          <div class="metric"><div class="metric-top"><span>◫</span><small>CATALOG</small></div><strong id="mProducts">—</strong><span>Active products</span></div>
+          <div class="metric"><div class="metric-top"><span>▤</span><small>INVENTORY</small></div><strong id="mStock">—</strong><span>Units on hand</span></div>
+          <div class="metric"><div class="metric-top"><span>₦</span><small>SALES</small></div><strong id="mSales">—</strong><span>Posted sales</span></div>
+          <div class="metric"><div class="metric-top"><span>↗</span><small>ACTIVITY</small></div><strong id="mTransactions">—</strong><span>Transactions</span></div>
+        </div>
+        <div class="panel-grid">
+          <div class="panel"><div class="panel-head"><div><h2>Catalog by department</h2><p>Product counts from imported and added records</p></div></div><div id="departmentsChart" class="bars"></div></div>
+          <div class="panel"><div class="panel-head"><div><h2>Recent sales</h2><p>Completed receipts</p></div><button class="link" data-goto="transactions">View all →</button></div><div id="recentSales" class="recent-list"></div></div>
+        </div>
+        <div class="notice"><span>◇</span><div><strong><span id="issueCount">0</span> import items need review · <span id="stagedUnits">0</span> stock units pending</strong><p>Opening stock stays outside the live balance until an owner reviews and approves each source row.</p></div><button class="link" data-goto="review">Review data →</button></div>
+      </section>
+
+      <section class="page hidden" id="catalogPage">
+        <div class="page-heading"><div><p class="eyebrow">MASTER DATA</p><h1>Product catalog</h1><p class="muted">Search by name, SKU or barcode. Imported items keep their original source.</p></div><button class="primary manager-only" id="newProductBtn">+ Add product</button></div>
+        <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="catalogSearch" placeholder="Search products, SKUs or barcodes" aria-label="Search catalog"></div><span class="toolbar-note">Showing up to 80 matches</span></div>
+        <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>PRODUCT</th><th>SKU / BARCODE</th><th>DEPARTMENT</th><th class="numeric">SHOP QTY</th><th class="numeric">PRICE</th><th>STATUS</th></tr></thead><tbody id="catalogRows"></tbody></table></div></div>
+      </section>
+
+      <section class="page hidden" id="inventoryPage">
+        <div class="page-heading"><div><p class="eyebrow">STOCK CONTROL</p><h1>Inventory</h1><p class="muted">Receiving posts stock and a matching supplier payable together.</p></div><button class="primary manager-only" id="newReceiveBtn">+ Receive stock</button></div>
+        <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="inventorySearch" placeholder="Search stock by product or SKU" aria-label="Search stock"></div></div>
+        <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>PRODUCT</th><th>DEPARTMENT</th><th class="numeric">SHOP</th><th class="numeric">TOTAL</th><th class="numeric cost-col">LAST COST</th><th class="numeric">REORDER MIN</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div>
+        <p class="footnote">Stock is calculated from posted movements. Imported quantities use an unverified legacy batch until reconciled.</p>
+      </section>
+
+      <section class="page hidden" id="checkoutPage">
+        <div class="page-heading"><div><p class="eyebrow">POINT OF SALE</p><h1>New sale</h1><p class="muted">Search or scan a barcode, then review the total before posting.</p></div><div class="register-chip"><span class="status-dot"></span> SHOP · Main register</div></div>
+        <div class="checkout-grid"><div class="panel sale-panel"><h2>Add items</h2><div class="search-wrap big"><span>⌕</span><input id="posSearch" placeholder="Search product name, SKU or barcode" autocomplete="off" aria-label="Find product"></div><div id="posResults" class="product-results"></div><div class="cart-title"><h2>Current sale</h2><span id="cartCount">0 items</span></div><div id="cartRows" class="cart-rows"></div></div><div class="panel total-panel"><p class="eyebrow">PAYMENT SUMMARY</p><div class="total-line"><span>Subtotal</span><strong id="subtotal">₦0.00</strong></div><div class="total-line"><span>Tax</span><strong>Not configured</strong></div><div class="grand-total"><span>Total due</span><strong id="grandTotal">₦0.00</strong></div><label>Payment method<select id="paymentMethod"><option value="cash">Cash</option><option value="transfer">Bank transfer</option><option value="card">Card terminal</option></select></label><label id="paymentRefLabel" class="hidden">Payment reference<input id="paymentRef" placeholder="Transaction reference"></label><button id="completeSale" class="primary wide">Complete sale <span>→</span></button><p class="small-note">Enter only a confirmed payment. This starter does not verify bank or card transactions.</p></div></div>
+      </section>
+
+      <section class="page hidden" id="transactionsPage">
+        <div class="page-heading"><div><p class="eyebrow">POSTED ACTIVITY</p><h1>Transactions</h1><p class="muted">Receipts and balanced journal totals from completed operations.</p></div></div>
+        <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>RECEIPT</th><th>DATE & TIME</th><th>CASHIER</th><th>METHOD</th><th class="numeric">TOTAL</th><th></th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
+        <div id="journalsPanel" class="panel journal-panel"><div class="panel-head"><div><h2>Journal control</h2><p>Every posted entry has equal debits and credits.</p></div></div><div id="journalRows" class="journal-list"></div></div>
+      </section>
+
+      <section class="page hidden" id="reviewPage">
+        <div class="page-heading"><div><p class="eyebrow">MIGRATION REVIEW</p><h1>Data review</h1><p class="muted">Import differences are visible for reconciliation before live use.</p></div></div>
+        <div class="notice review-notice"><span>!</span><div><strong>Opening balances and tax rules are not approved</strong><p>Do not treat imported stock or finance totals as a reconciled production opening position.</p></div></div>
+        <div class="panel table-panel review-table"><div class="review-table-title"><h2>Staged opening stock</h2><p>Source quantities post only after owner approval. Valuation posts against an opening balance clearing account.</p></div><div class="table-scroll"><table><thead><tr><th>PRODUCT</th><th class="numeric">SHOP</th><th class="numeric">WAREHOUSE</th><th class="numeric">SOURCE PRICE</th><th class="numeric">CATALOG PRICE</th><th>STATUS</th><th></th></tr></thead><tbody id="stagedRows"></tbody></table></div></div>
+        <div class="review-table-title issues-title"><h2>Source issues</h2><p>Check duplicate names, shifted columns and price differences before cutover.</p></div>
+        <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>SOURCE</th><th>ROW</th><th>ISSUE</th><th>DETAIL</th></tr></thead><tbody id="issueRows"></tbody></table></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-head"><div><p class="eyebrow" id="modalEyebrow"></p><h2 id="modalTitle"></h2></div><button id="closeModal" class="icon-button" aria-label="Close">×</button></div><div id="modalBody"></div></div></div>
+  <script src="/app.js"></script>
+</body>
+</html>
